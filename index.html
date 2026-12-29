@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>365 Days YouTube Videos Challenge</title>
-<meta name="claude:search" content="A black 2027 calendar for a ${P} day YouTube video plan, with months down the side and dates across. Tap a numbered box to mark a green tick or red cross and write details. A daily habit tracker.">
+<title>365 Mission Tracker</title>
+<meta name="claude:search" content="A black digital mission tracker with a 365 day calendar and custom day plans. Tap a day to write a mission, mark it done or missed, and see countdowns. A daily habit tracker.">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -192,7 +192,7 @@ body.short .wrap,body.short .today,body.short #day,body.short #note,body.short #
 <script>
 const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=id=>document.getElementById(id);
-const nameOf=n=>n===365?"365 Days Challenge":n===1?"1 Day":n+" Days";
+const nameOf=n=>n+(n===1?" Day":" Days")+" Mission Tracker";
 const num=+location.hash.slice(1),plan=Number.isInteger(num)&&num>=1&&num<=365?[num,nameOf(num)]:undefined,P=plan?num:365,KEY=P===365?"m2027":"plan"+P;
 let mineDays=[];try{mineDays=Object.keys(localStorage).map(k=>/^start(\d+)$/.exec(k)).filter(Boolean).map(m=>+m[1]).filter(n=>n>=1&&n<365).sort((a,b)=>a-b)}catch(e){}
 const PLANS=[...mineDays,365].map(n=>[n,nameOf(n)]);
@@ -208,7 +208,7 @@ const hud=()=>{const n=new Date();$("hclock").textContent=n.toLocaleTimeString("
 $("go").onclick=()=>{const n=Number($("days").value);if(!Number.isInteger(n)||n<1||n>364){$("err").textContent="Enter a number from 1 to 364.";return}location.hash=n};
 $("back").onclick=e=>{e.preventDefault();location.href=location.pathname};
 addEventListener("hashchange",()=>location.reload());
-$("title").textContent=P===365?"365 Days YouTube Videos Challenge":plan[1]+" Plan";
+$("title").textContent=nameOf(P);
 let S=new Date(2027,0,1);
 if(P!==365){S=new Date();try{const v=localStorage.getItem("start"+P);if(v)S=new Date(v);else if(plan)localStorage.setItem("start"+P,S.toDateString())}catch(e){}S.setHours(0,0,0,0)}
 const dayDate=k=>new Date(S.getFullYear(),S.getMonth(),S.getDate()+k-1);
@@ -302,7 +302,7 @@ tick();setInterval(tick,1000);
   if(busy)return;busy=true;$("ask").disabled=true;$("msg").textContent="Thinking...";
   try{
    const used=Object.values(data).map(e=>e.note).filter(Boolean).slice(-60);
-   const out=await (sample||offline).json(`Suggest 10 different, fun, safe one-day mission ideas for a 365 day YouTube video challenge, mixing many themes. Do not repeat these: ${JSON.stringify(used)}. Reply with only a JSON array of 10 short strings written in English.`,{cache:false});
+   const out=await (sample||offline).json(`Suggest 10 different, fun, safe one-day mission ideas for a 365 day mission tracker, mixing many themes. Do not repeat these: ${JSON.stringify(used)}. Reply with only a JSON array of 10 short strings written in English.`,{cache:false});
    const ideas=out.slice(0,10);show(ideas);
    try{localStorage.setItem("ideas2027ru",JSON.stringify({day:stamp(),ideas}))}catch(e){}
   }catch(e){$("msg").textContent="Could not get ideas. Tap New ideas to try again."}
