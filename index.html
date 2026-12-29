@@ -159,13 +159,14 @@ body.short .wrap,body.short .today,body.short #day,body.short #note,body.short #
 #days{flex:1;min-width:0;padding:12px;font:inherit;color:#fff;background:#000;border:1px solid #166534;border-radius:10px}
 #go{padding:12px 16px;background:#15803d;border-color:#4ade80;border-radius:10px}
 #cards.many{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-width:none;touch-action:pan-y}
+#home .del{margin-top:4px;padding:9px 4px;font-size:.8rem;color:#fca5a5;background:#1f0a0a;border:1px solid #f87171;border-radius:10px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<div id="home"><h1>MY TARGET HUB</h1><div class="hud"><b id="hclock"></b><small id="hdate"></small><small id="htotal"></small></div><div id="make"><b>Apna mission plan banayein</b><div><input id="days" type="number" inputmode="numeric" min="1" max="364" placeholder="Kitne din? (1–364)"><button id="go">▶ Start</button></div><small id="err"></small></div><nav></nav></div>
+<div id="home"><h1>MY TARGET HUB</h1><div class="hud"><b id="hclock"></b><small id="hdate"></small><small id="htotal"></small></div><div id="make"><b>Create your mission plan</b><div><input id="days" type="number" inputmode="numeric" min="1" max="364" placeholder="How many days? (1–364)"><button id="go">▶ Start</button></div><small id="err"></small></div><nav></nav></div>
 <p><a id="back" href="#">‹ All plans</a></p>
 <h1 id="title"></h1>
 <div class="top"><div id="stat"></div>
@@ -199,10 +200,12 @@ document.body.classList.toggle("home",!plan);
 let total=0;
 PLANS.forEach(([d,name])=>{let v={};try{v=JSON.parse(localStorage.getItem(d===365?"m2027":"plan"+d))||{}}catch(e){}
 const done=Object.values(v).filter(e=>e.s==="y"||e.done&&e.s===undefined).length,p=Math.round(done/d*100);total+=done;
-const a=document.createElement("a");a.href="#"+d;a.innerHTML=`<span class="num">${d}</span><strong>${name}</strong><i><u style="width:${p}%"></u></i><small>${done}/${d} done · ${p}%</small>`;const run=Object.values(v).filter(e=>e.note&&!e.s).length;if(run){const q=document.createElement("small");q.className="badge";q.textContent="● "+run+" mission jari";a.appendChild(q)}$("home").lastElementChild.appendChild(a)});
+const a=document.createElement("a");a.href="#"+d;a.innerHTML=`<span class="num">${d}</span><strong>${name}</strong><i><u style="width:${p}%"></u></i><small>${done}/${d} done · ${p}%</small>`;const run=Object.values(v).filter(e=>e.note&&!e.s).length;if(run){const q=document.createElement("small");q.className="badge";q.textContent="● "+run+" mission(s) running";a.appendChild(q)}$("home").lastElementChild.appendChild(a);if(d!==365){const del=document.createElement("button");del.className="del";del.textContent="🗑 Delete plan";
+del.onclick=e=>{e.preventDefault();e.stopPropagation();if(!del.dataset.ok){del.dataset.ok=1;del.textContent="Sure? Tap again";setTimeout(()=>{delete del.dataset.ok;del.textContent="🗑 Delete plan"},4000);return}
+localStorage.removeItem("plan"+d);localStorage.removeItem("start"+d);location.reload()};a.appendChild(del)}});
 $("htotal").textContent="Total missions done: "+total;
 const hud=()=>{const n=new Date();$("hclock").textContent=n.toLocaleTimeString("en-US");$("hdate").textContent=n.toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};hud();setInterval(hud,1000);
-$("go").onclick=()=>{const n=Number($("days").value);if(!Number.isInteger(n)||n<1||n>364){$("err").textContent="1 se 364 tak number likhein.";return}location.hash=n};
+$("go").onclick=()=>{const n=Number($("days").value);if(!Number.isInteger(n)||n<1||n>364){$("err").textContent="Enter a number from 1 to 364.";return}location.hash=n};
 $("back").onclick=e=>{e.preventDefault();location.href=location.pathname};
 addEventListener("hashchange",()=>location.reload());
 $("title").textContent=P===365?"365 Days YouTube Videos Challenge":plan[1]+" Plan";
@@ -275,7 +278,7 @@ $("addown").onclick=()=>{const v=$("own").value.trim(),k=sel||Math.min(P,Math.ma
  data[k]={...data[k],note:v,start:Date.now()};$("own").value="";save();open(k);list();tick()};
 tick();setInterval(tick,1000);
 (async()=>{
- const POOL=["24 ghante bina phone", "100 rupay mein pura din", "Pehli dafa khana pakana", "5 ajnabiyon ki madad", "Subah 5 baje uthna", "1 ghante mein kamra saaf", "Ghar ki cheezon se kuch naya banana", "10,000 qadam chalna", "Ek din sirf cycle par", "Naya hunar 3 ghante mein seekhna", "Apne shehar ki mashhoor jagah dikhana", "Street food taste test", "Ek din social media band", "Purani cheez ko naya banana", "Ammi ke kaam mein pura din", "50 push-ups challenge", "Ek poda lagana", "Bina paise ka din", "Bachpan ka khel dobara khelna", "30 minute mein drawing", "Kisi dost ko surprise dena", "Sasta vs mehnga nashta", "Ek ghanta khamoshi challenge", "Nayi zaban ke 20 lafz", "Gali ya park ki safai", "DIY phone stand banana", "Sirf 3 cheezon se khana", "Apne sawalon ke jawab (Q&A)", "Ek din ulta routine", "Subah se raat tak ka vlog"];
+ const POOL=["24 hours without a phone", "A full day on 100 rupees", "Cook a dish for the first time", "Help 5 strangers", "Wake up at 5 AM", "Clean a room in 1 hour", "Make something new from household items", "Walk 10,000 steps", "One day using only a bicycle", "Learn a new skill in 3 hours", "Show a famous place in your city", "Street food taste test", "One day without social media", "Turn something old into new", "Help at home all day", "50 push-ups challenge", "Plant a tree", "A day with no money", "Replay a childhood game", "30 minute drawing", "Surprise a friend", "Cheap vs expensive breakfast", "One hour silence challenge", "Learn 20 words of a new language", "Clean a street or park", "Build a DIY phone stand", "Eat with only 3 ingredients", "Q&A video", "Reverse your daily routine", "Morning to night vlog"];
  const sample=window.claude?await window.claude.use("sample"):null;
  const offline={json:async()=>POOL.filter(x=>!Object.values(data).some(e=>e.note===x)).sort(()=>Math.random()-.5)};
  $("ai").hidden=false;
@@ -299,7 +302,7 @@ tick();setInterval(tick,1000);
   if(busy)return;busy=true;$("ask").disabled=true;$("msg").textContent="Thinking...";
   try{
    const used=Object.values(data).map(e=>e.note).filter(Boolean).slice(-60);
-   const out=await (sample||offline).json(`Suggest 10 different, fun, safe one-day mission ideas for a 365 day YouTube video challenge, mixing many themes. Do not repeat these: ${JSON.stringify(used)}. Reply with only a JSON array of 10 short strings written in Roman Urdu (Urdu in Latin letters, not Urdu script, not English sentences).`,{cache:false});
+   const out=await (sample||offline).json(`Suggest 10 different, fun, safe one-day mission ideas for a 365 day YouTube video challenge, mixing many themes. Do not repeat these: ${JSON.stringify(used)}. Reply with only a JSON array of 10 short strings written in English.`,{cache:false});
    const ideas=out.slice(0,10);show(ideas);
    try{localStorage.setItem("ideas2027ru",JSON.stringify({day:stamp(),ideas}))}catch(e){}
   }catch(e){$("msg").textContent="Could not get ideas. Tap New ideas to try again."}
@@ -340,35 +343,35 @@ if(plan){
  const live=document.createElement("div");live.id="live";
  $("note").closest("section").before(sum,live,box);
  const v=document.createElement("div");v.id="view";v.hidden=true;
- v.innerHTML=`<button id="vback">‹ Wapas</button><h2 id="vday"></h2><div id="hring"><div><small id="hlab"></small><b id="htime"></b></div></div>
- <textarea id="vm" placeholder="Apna mission likhein"></textarea><div class="row"><button id="videa">💡 Idea</button><button id="vsave">▶ Save mission</button></div>
- <div class="row"><button data-a="y">✓ Ho gaya</button><button data-a="n">✗ Nahi hua</button></div>
- <dl id="vinfo"></dl><textarea id="vd" placeholder="Is din ki details / notes"></textarea>
- <button id="vclear">🗑 Mission khatam karein, naya likhein</button><button id="vundo" hidden>↩ Purana mission wapas laein</button>`;
+ v.innerHTML=`<button id="vback">‹ Back</button><h2 id="vday"></h2><div id="hring"><div><small id="hlab"></small><b id="htime"></b></div></div>
+ <textarea id="vm" placeholder="Write your mission"></textarea><div class="row"><button id="videa">💡 Idea</button><button id="vsave">▶ Save mission</button></div>
+ <div class="row"><button data-a="y">✓ Done</button><button data-a="n">✗ Missed</button></div>
+ <dl id="vinfo"></dl><textarea id="vd" placeholder="Details / notes for this day"></textarea>
+ <button id="vclear">🗑 Clear mission, write a new one</button><button id="vundo" hidden>↩ Restore previous mission</button>`;
  document.body.appendChild(v);
- const IDEAS=["Subah jaldi uthna","30 minute exercise","Ek nayi cheez seekhna","Video ka script likhna","Video record karna","Video edit karna","Thumbnail banana","Video upload karna","Kamra saaf karna","10 safhe kitab parhna","5,000 qadam chalna","Ek din social media kam"];
+ const IDEAS=["Wake up early", "30 minutes of exercise", "Learn something new", "Write a video script", "Record a video", "Edit a video", "Make a thumbnail", "Upload a video", "Clean your room", "Read 10 pages of a book", "Walk 5,000 steps", "One day with less social media"];
  let cur=0,old=null;
  const label=k=>dayDate(k).toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
  const when=t=>t?new Date(t).toLocaleString("en-US",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
  const clock=()=>{if(v.hidden)return;const e=data[cur]||{},now=Date.now(),a=+dayDate(cur),b=+dayDate(cur+1);
-  let lab="Waqt baqi",t="",p=0;
-  if(e.s==="y"){lab="Mission";t="Mukammal ✓";p=100}else if(e.s==="n"){lab="Mission";t="Nahi hua ✗"}
-  else if(now<a){lab="Din shuru hoga";t=dur(a-now);p=100}else if(now<b){t=dur(b-now);p=(b-now)/(b-a)*100}else{lab="Waqt";t="Khatam"}
+  let lab="Time left",t="",p=0;
+  if(e.s==="y"){lab="Mission";t="Completed ✓";p=100}else if(e.s==="n"){lab="Mission";t="Missed ✗"}
+  else if(now<a){lab="Day starts in";t=dur(a-now);p=100}else if(now<b){t=dur(b-now);p=(b-now)/(b-a)*100}else{lab="Time";t="Over"}
   $("hlab").textContent=lab;$("htime").textContent=t;$("hring").style.setProperty("--p",p+"%")};
  const info=()=>{const e=data[cur]||{},took=e.start&&e.doneAt?dur(e.doneAt-e.start):"—";
-  $("vinfo").innerHTML=`<dt>Status</dt><dd>${e.s==="y"?"Mukammal":e.s==="n"?"Nahi hua":e.note?"Jari hai":"Khali"}</dd><dt>Likha gaya</dt><dd>${when(e.start)}</dd><dt>Mukammal hua</dt><dd>${when(e.doneAt)}</dd><dt>Kitna waqt laga</dt><dd>${took}</dd>`;clock()};
+  $("vinfo").innerHTML=`<dt>Status</dt><dd>${e.s==="y"?"Completed":e.s==="n"?"Missed":e.note?"In progress":"Empty"}</dd><dt>Added on</dt><dd>${when(e.start)}</dd><dt>Completed on</dt><dd>${when(e.doneAt)}</dd><dt>Time taken</dt><dd>${took}</dd>`;clock()};
  const draw=()=>{const vals=Object.values(data),done=vals.filter(x=>x.s==="y").length,miss=vals.filter(x=>x.s==="n").length;
-  sum.innerHTML=`<b>${done}<small>Ho gaye</small></b><b>${miss}<small>Reh gaye</small></b><b>${P-done-miss}<small>Baqi</small></b>`;
+  sum.innerHTML=`<b>${done}<small>Done</small></b><b>${miss}<small>Missed</small></b><b>${P-done-miss}<small>Left</small></b>`;
   stat();box.innerHTML="";let last="";const t=today();
   for(let k=1;k<=P;k++){const d=dayDate(k),e=data[k]||{},m=M[d.getMonth()];
    if(m!==last){last=m;const h=document.createElement("h3");h.textContent=m+" "+d.getFullYear();box.appendChild(h)}
    const c=document.createElement("button");c.className="card "+(e.s||"")+(e.note&&!e.s?" run":"")+(k===t?" on":"");const mark=e.s==="y"?"✓":e.s==="n"?"✗":e.note?"•":"+";
    c.innerHTML=`<b>${k}</b><small>${d.toLocaleDateString("en-US",{weekday:"short"})}</small><em>${mark}</em>`;
       c.onclick=()=>open_(k);box.appendChild(c)}};
- const left=k=>{const now=Date.now(),a=+dayDate(k),b=+dayDate(k+1);return now<a?"Shuru hoga: "+dur(a-now):now<b?"Baqi: "+dur(b-now):"Waqt khatam"};
+ const left=k=>{const now=Date.now(),a=+dayDate(k),b=+dayDate(k+1);return now<a?"Starts in: "+dur(a-now):now<b?"Left: "+dur(b-now):"Time is over"};
  const running=()=>Object.keys(data).map(Number).filter(k=>data[k].note&&!data[k].s).sort((a,b)=>a-b);
  const board=()=>{const run=running(),t=today(),now=run.filter(k=>k>=t),show=(now.length?now:run).slice(0,3);
-  live.innerHTML=show.length?`<h3><i></i> ${run.length} mission chal rahe hain</h3>`:`<h3>Abhi koi mission nahi chal raha</h3><small>Kisi din par tap karke mission likhein</small>`;
+  live.innerHTML=show.length?`<h3><i></i> ${run.length} mission(s) running</h3>`:`<h3>No mission is running</h3><small>Tap a day to write a mission</small>`;
   show.forEach(k=>{const b=document.createElement("button");b.innerHTML="<small></small><strong></strong><b></b>";
    b.children[0].textContent="Day "+k;b.children[1].textContent=data[k].note;b.children[2].textContent=left(k);b.onclick=()=>open_(k);live.appendChild(b)})};
  setInterval(board,1000);
@@ -384,7 +387,7 @@ if(plan){
  $("vclear").onclick=()=>{if(!data[cur])return;old={...data[cur]};put({note:"",details:"",s:"",start:0,doneAt:0});fill();$("vundo").hidden=false;$("vm").focus()};
  $("vundo").onclick=()=>{if(old)put(old);old=null;$("vundo").hidden=true;fill()};
  draw();board();setInterval(clock,1000);
- const bar=document.createElement("div");bar.className="zoom";bar.id="zbar";bar.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Sab dekhein</button>';box.before(bar);
+ const bar=document.createElement("div");bar.className="zoom";bar.id="zbar";bar.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>See all</button>';box.before(bar);
  let cz=1;
  const setZ=n=>{cz=Math.min(1.8,Math.max(.15,n));const w=Math.min(460,bar.clientWidth||innerWidth-24);box.style.zoom=cz;box.style.width=w/cz+"px"};
  const all=()=>{let lo=.15,hi=1;for(let i=0;i<9;i++){const m=(lo+hi)/2;setZ(m);if(box.getBoundingClientRect().height>innerHeight-16)hi=m;else lo=m}setZ(lo);box.scrollIntoView()};
