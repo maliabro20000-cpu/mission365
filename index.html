@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>365 Days YouTube Videos Challenge</title>
+<meta name="claude:search" content="A black 2027 calendar for a 365 day YouTube video challenge, with months down the side and dates across. Tap a numbered box to mark a green tick or red cross and write details. A daily habit tracker.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:15px system-ui,sans-serif;padding:12px}
+h1{text-align:center;font-size:1.35rem;margin:4px 0}
+#stat{text-align:center;color:#aaa;margin:4px 0 10px}
+.wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px}
+th{color:#bbb;font-size:.75rem}
+tbody th{position:sticky;left:0;background:#000;text-align:left;padding-right:6px}
+button,textarea{font:inherit;color:#fff;background:#111;border:1px solid #444;border-radius:6px}
+.d{position:relative;width:var(--s,42px);height:var(--s,42px);padding:8px 0 0;font-size:calc(var(--s,42px)*.45);font-weight:700}
+.d small{position:absolute;top:1px;left:3px;font-size:.6rem;font-weight:400}
+.y{background:#15803d;border-color:#15803d}
+.n{background:#c62828;border-color:#c62828}
+.sel{outline:2px solid #fff}
+section{max-width:460px;margin:12px auto}
+textarea{width:100%;min-height:90px;padding:10px;margin:8px 0}
+.zoom{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.zoom button{min-width:64px;padding:8px}
+h2{font-size:1.1rem;margin:20px 0 8px}
+#list button{display:flex;gap:10px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-left:5px solid #666}
+#list button.y{background:#111;border-left-color:#22c55e}
+#list button.n{background:#111;border-left-color:#ef4444}
+#list b{flex:none;min-width:62px}
+#list span{white-space:pre-wrap;overflow-wrap:anywhere}
+#cal{border:3px solid #facc15;border-radius:10px;padding:4px}
+thead th{background:#0e7490;color:#fff;border-radius:4px;padding:4px 0}
+thead th:first-child{background:none}
+tbody th{background:#facc15;color:#000;border-radius:4px;padding:0 8px;z-index:1}
+.d{padding:6px 0 8px;line-height:1}
+.d em{position:absolute;bottom:2px;left:0;right:0;font-style:normal;font-weight:400;font-size:.65rem;color:#ddd}
+#stat{width:220px;margin:10px 0;padding:14px;border:1px solid #22d3ee;border-radius:14px;background:linear-gradient(145deg,#04141c,#000);box-shadow:0 0 14px #22d3ee88,inset 0 0 18px #22d3ee33;font-family:ui-monospace,monospace;color:#a5f3fc}
+.ring{width:110px;height:110px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#02090d 58%,transparent 60%),conic-gradient(#22d3ee var(--p),#12303a 0);filter:drop-shadow(0 0 6px #22d3ee)}
+.ring b{font-size:1.4rem;text-shadow:0 0 8px #22d3ee}
+.tiles{display:flex;gap:6px}
+.tiles span{flex:1;text-align:center;font-size:.65rem;padding:6px 0;border:1px solid #155e75;border-radius:8px}
+.tiles b{display:block;font-size:1.25rem;text-shadow:0 0 8px currentColor}
+.tiles span:nth-child(1){color:#4ade80}
+.tiles span:nth-child(2){color:#f87171}
+/* compact progress */
+#stat{width:170px;padding:8px}
+.ring{width:64px;height:64px;margin-bottom:6px}
+.ring b{font-size:.85rem}
+.tiles{gap:4px}
+.tiles span{font-size:.55rem;padding:3px 0}
+.tiles b{font-size:.9rem}
+/* digital calendar */
+body{background:radial-gradient(circle at 50% 0,#0a2030,#000 45%) fixed #000}
+h1{font-family:ui-monospace,monospace;color:#a5f3fc;text-shadow:0 0 12px #22d3ee}
+#cal{border:1px solid #22d3ee;border-radius:16px;padding:6px;background:#02090dcc;box-shadow:0 0 16px #22d3ee88,inset 0 0 24px #22d3ee22}
+tbody th{background:linear-gradient(135deg,#22d3ee,#818cf8);color:#000;font-family:ui-monospace,monospace;border-radius:8px}
+.d{font-family:ui-monospace,monospace;color:#cffafe;background:linear-gradient(160deg,#0f2a36,#050d12);border:1px solid #155e75;border-radius:9px}
+.d.y{background:linear-gradient(160deg,#22c55e,#14532d);border-color:#4ade80;box-shadow:0 0 8px #22c55e}
+.d.n{background:linear-gradient(160deg,#ef4444,#7f1d1d);border-color:#f87171;box-shadow:0 0 8px #ef4444}
+.d.sel{outline:2px solid #fff}
+.zoom button,textarea,#list button{border-color:#155e75;background:#04141c;border-radius:10px}
+.zoom button{color:#a5f3fc;box-shadow:0 0 8px #22d3ee55}
+h2{font-family:ui-monospace,monospace;color:#a5f3fc}
+.top{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.top #stat{margin:0;flex:none}
+.pane{flex:1;min-width:0;padding:8px;text-align:center;border:1px solid #22d3ee;border-radius:14px;background:#04141c;box-shadow:0 0 14px #22d3ee66;font-family:ui-monospace,monospace;color:#a5f3fc}
+.pane b,.pane small{display:block}
+.pane small{color:#7dd3e0;font-size:.65rem;margin-top:4px}
+.pane b{font-size:.85rem}
+#clock{font-size:1.3rem;text-shadow:0 0 8px #22d3ee}
+.today{max-width:400px;margin-bottom:10px}
+.today p{margin:4px 0 8px;overflow-wrap:anywhere}
+.today button{padding:8px 18px;background:#14532d;border-color:#4ade80}
+#ai input{width:100%;padding:10px;margin-bottom:8px;font:inherit;color:#fff;background:#000;border:1px solid #155e75;border-radius:8px}
+#ai button{padding:9px 14px;background:#06222e}
+#ideas button{display:block;width:100%;text-align:left;margin-top:6px}
+#fold{width:100%}
+#timer{margin:0 0 8px;font-size:1.3rem}
+#pick{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;background:#04141c;border:1px solid #22d3ee;border-radius:16px;box-shadow:0 0 18px #22d3ee}
+#pick[hidden]{display:none}
+#pick button{min-width:64px;padding:12px;font-size:1.2rem}
+#pick [data-m=y]{background:#15803d}#pick [data-m=n]{background:#c62828}#pick [data-m=x]{font-size:.85rem}
+#fold{font-weight:700;letter-spacing:.5px;background:linear-gradient(135deg,#22d3ee,#818cf8)!important;color:#000!important;border:0}
+#ai #ideas{counter-reset:i}
+#ai #ideas button{counter-increment:i;display:flex;gap:10px;align-items:center;color:#cffafe;background:linear-gradient(160deg,#0f2a36,#050d12);border:1px solid #155e75;border-left:4px solid #22d3ee;box-shadow:0 0 8px #22d3ee33}
+#ai #ideas button::before{content:counter(i,decimal-leading-zero);color:#22d3ee;font-weight:700}
+#drop{border-color:#f87171;color:#fca5a5}
+.today input{width:100%;padding:10px;margin-bottom:8px;font:inherit;color:#fff;background:#000;border:1px solid #155e75;border-radius:8px}
+#addown{padding:8px 18px;margin:0 0 8px;border-color:#22d3ee}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<h1>365 Days YouTube Videos Challenge</h1>
+<div class="top"><div id="stat"></div>
+<div class="pane"><b id="clock"></b><small>Today ends in</small><b id="dayleft"></b><small id="ylabel"></small><b id="yleft"></b></div></div>
+<div class="pane today" id="ai" hidden><button id="fold" aria-expanded="true">10 mission ideas ▲</button><div id="body"><button id="ask">New ideas</button><small id="msg"></small><div id="ideas"></div></div></div>
+<div class="pane today"><small id="tnum"></small><p id="tm"></p><input id="own" placeholder="Write your own mission"><button id="addown">Add mission</button><b id="timer"></b><button id="tdone">✓ Done</button> <button id="drop">✕ Remove mission</button></div>
+
+<div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="all">Full year</button></div>
+<div class="wrap"><table id="cal"></table></div>
+<div id="pick" hidden><b id="pickday"></b><button data-m="y" aria-label="Tick">✓</button><button data-m="n" aria-label="Cross">✗</button><button data-m="x" aria-label="Close">Close</button></div>
+<section>
+<strong id="day">Tap a box</strong>
+<textarea id="note" placeholder="Write your goal details" disabled></textarea>
+<p id="warn"></p>
+<h2>My missions</h2>
+<div id="list"></div>
+</section>
+<script>
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=id=>document.getElementById(id);
+let data={},sel=0,label="";
+try{data=JSON.parse(localStorage.getItem("m2027"))||{}}catch(e){}
+for(const k in data){const e=data[k];if(e.s===undefined)e.s=e.done?"y":"";if(e.note===undefined)e.note=e.name||""}
+function save(){try{localStorage.setItem("m2027",JSON.stringify(data))}catch(e){$("warn").textContent="This browser is not saving your data."}}
+function stat(){const v=Object.values(data),y=v.filter(x=>x.s==="y").length,n=v.filter(x=>x.s==="n").length,p=Math.round(y/365*1000)/10;
+$("stat").innerHTML=`<div class="ring" style="--p:${p}%"><b>${p}%</b></div><div class="tiles"><span><b>${y}</b>Done</span><span><b>${n}</b>Missed</span><span><b>${365-y-n}</b>Left</span></div>`}
+function paint(b,n){const s=data[n]?.s||"";b.className="d "+s+(n===sel?" sel":"");b.innerHTML=`<small>${n}</small>${s==="y"?"✓":s==="n"?"✗":"&nbsp;"}<em>${new Date(2027,0,n).toLocaleDateString("en-US",{weekday:"short"})}</em>`}
+const t=$("cal");
+t.innerHTML="<tbody></tbody>";
+const boxes={};let n=0;
+M.forEach((name,m)=>{
+ const r=t.tBodies[0].insertRow();r.innerHTML=`<th>${name}</th>`;
+ for(let i=1;i<=new Date(2027,m+1,0).getDate();i++){
+  const k=++n,b=document.createElement("button");
+  boxes[k]=b;paint(b,k);r.insertCell().appendChild(b);
+  b.onclick=()=>{open(k);$("pickday").textContent="Day "+k;$("pick").hidden=false};
+ }
+});
+$("note").oninput=()=>{data[sel]={...data[sel],note:$("note").value};save();list()};
+stat();
+let z=1;
+const fit=()=>{const c=$("cal");c.style.zoom=1;return Math.min(1,document.querySelector(".wrap").clientWidth/(c.offsetWidth+4),(innerHeight-20)/c.offsetHeight)};
+const zoom=v=>{const min=fit();z=Math.min(2,Math.max(min,v));$("cal").style.zoom=z};
+$("in").onclick=()=>zoom(z*1.4);$("out").onclick=()=>zoom(z/1.4);
+$("all").onclick=()=>{zoom(0);document.querySelector(".wrap").scrollIntoView()};
+function list(){
+ const L=$("list");L.innerHTML="";
+ Object.keys(data).map(Number).sort((a,b)=>a-b).forEach(k=>{
+  const e=data[k];if(!e.note?.trim())return;
+  const x=document.createElement("button"),d=document.createElement("b"),q=document.createElement("span");
+  x.className=e.s||"";d.textContent="Day "+k;q.textContent=e.note;x.append(d,q);
+  x.onclick=()=>{open(k);$("note").scrollIntoView({block:"center"})};
+  L.appendChild(x);
+ });
+ if(!L.children.length)L.textContent="Your missions will appear here.";
+}
+function open(k){
+ const old=sel;sel=k;if(old)paint(boxes[old],old);paint(boxes[k],k);
+ const d=new Date(2027,0,k);
+ $("day").textContent=`Day ${k}: ${d.getDate()} ${M[d.getMonth()]} 2027`;$("note").disabled=false;$("note").value=data[k]?.note||"";
+ $("own").value="";document.dispatchEvent(new Event("dayopened"));
+}
+list();
+const two=v=>String(v).padStart(2,"0");
+const dur=ms=>{const t=Math.max(0,Math.floor(ms/1000)),d=Math.floor(t/86400);return (d?d+"d ":"")+two(Math.floor(t/3600)%24)+":"+two(Math.floor(t/60)%60)+":"+two(t%60)};
+const today=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5)+1};
+const midnight=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
+function tick(){
+ const now=new Date(),k=today(),live=k>=1&&k<=365;
+ $("clock").textContent=now.toLocaleTimeString("en-US");
+ $("dayleft").textContent=dur(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now);
+ $("ylabel").textContent=k<1?"Challenge starts in":"365 days end in";
+ $("yleft").textContent=dur(new Date(k<1?2027:2028,0,1)-now);
+ const n=sel||(live?k:1),e=data[n]||{};
+ $("tnum").textContent=(sel?"Selected day: Day ":live?"Today's mission: Day ":"First mission: Day ")+n+" ("+new Date(2027,0,n).getDate()+" "+M[new Date(2027,0,n).getMonth()]+")";
+ $("tm").textContent=e.note?.trim()||"No mission yet. Write your own or pick an idea.";
+ $("timer").textContent=!e.start?"":e.s==="y"?"Mission complete ✓":Date.now()<midnight(e.start)?"Mission time left: "+dur(midnight(e.start)-Date.now()):"Mission time is over";
+ $("drop").hidden=!e.note?.trim()||e.s==="y";
+ $("tdone").hidden=!live||e.s==="y";
+}
+$("tdone").onclick=()=>{const k=sel||today();data[k]={...data[k],s:"y"};save();paint(boxes[k],k);stat();list();tick()};
+document.querySelectorAll("#pick button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;$("pick").hidden=true;if(m==="x")return;
+ data[sel]={...data[sel],s:data[sel]?.s===m?"":m};save();paint(boxes[sel],sel);stat();list();tick()});
+$("drop").onclick=()=>{const k=sel||Math.min(365,Math.max(1,today()));data[k]={...data[k],note:"",start:0};save();if(sel===k)$("note").value="";list();tick();document.dispatchEvent(new Event("dropped"))};
+$("addown").onclick=()=>{const v=$("own").value.trim(),k=sel||Math.min(365,Math.max(1,today()));if(!v)return;
+ data[k]={...data[k],note:v,start:Date.now()};$("own").value="";save();open(k);list();tick()};
+tick();setInterval(tick,1000);
+(async()=>{
+ const POOL=["24 ghante bina phone", "100 rupay mein pura din", "Pehli dafa khana pakana", "5 ajnabiyon ki madad", "Subah 5 baje uthna", "1 ghante mein kamra saaf", "Ghar ki cheezon se kuch naya banana", "10,000 qadam chalna", "Ek din sirf cycle par", "Naya hunar 3 ghante mein seekhna", "Apne shehar ki mashhoor jagah dikhana", "Street food taste test", "Ek din social media band", "Purani cheez ko naya banana", "Ammi ke kaam mein pura din", "50 push-ups challenge", "Ek poda lagana", "Bina paise ka din", "Bachpan ka khel dobara khelna", "30 minute mein drawing", "Kisi dost ko surprise dena", "Sasta vs mehnga nashta", "Ek ghanta khamoshi challenge", "Nayi zaban ke 20 lafz", "Gali ya park ki safai", "DIY phone stand banana", "Sirf 3 cheezon se khana", "Apne sawalon ke jawab (Q&A)", "Ek din ulta routine", "Subah se raat tak ka vlog"];
+ const sample=window.claude?await window.claude.use("sample"):null;
+ const offline={json:async()=>POOL.filter(x=>!Object.values(data).some(e=>e.note===x)).sort(()=>Math.random()-.5)};
+ $("ai").hidden=false;
+ const stamp=()=>new Date().toDateString(),target=()=>sel||Math.min(365,Math.max(1,today()));
+ function show(ideas){
+  $("ideas").innerHTML="";
+  ideas.forEach(text=>{
+   const b=document.createElement("button");b.textContent=String(text);
+   b.onclick=()=>{const k=target();data[k]={...data[k],note:String(text),start:Date.now()};save();open(k);list();tick();$("msg").textContent=`Added to Day ${k}.`;fold(false)};
+   $("ideas").appendChild(b);
+  });
+  $("msg").textContent=`Tap one to add it to Day ${target()}.`;
+ }
+ const fold=show=>{$("body").hidden=!show;$("fold").textContent="10 mission ideas "+(show?"▲":"▼");$("fold").setAttribute("aria-expanded",show)};
+ $("fold").onclick=()=>fold($("body").hidden);
+ fold(false);
+ document.addEventListener("dropped",()=>{$("msg").textContent="Mission removed."});
+ document.addEventListener("dayopened",()=>{tick();fold(false);$("msg").textContent=`Tap an idea to add it to Day ${sel}.`});
+ let busy=false;
+ async function get(){
+  if(busy)return;busy=true;$("ask").disabled=true;$("msg").textContent="Thinking...";
+  try{
+   const used=Object.values(data).map(e=>e.note).filter(Boolean).slice(-60);
+   const out=await (sample||offline).json(`Suggest 10 different, fun, safe one-day mission ideas for a 365 day YouTube video challenge, mixing many themes. Do not repeat these: ${JSON.stringify(used)}. Reply with only a JSON array of 10 short strings written in Roman Urdu (Urdu in Latin letters, not Urdu script, not English sentences).`,{cache:false});
+   const ideas=out.slice(0,10);show(ideas);
+   try{localStorage.setItem("ideas2027ru",JSON.stringify({day:stamp(),ideas}))}catch(e){}
+  }catch(e){$("msg").textContent="Could not get ideas. Tap New ideas to try again."}
+  busy=false;$("ask").disabled=false;
+ }
+ $("ask").onclick=get;
+ let saved;try{saved=JSON.parse(localStorage.getItem("ideas2027ru"))}catch(e){}
+ if(saved?.day===stamp())show(saved.ideas);else get();
+})();
+{const w=document.querySelector(".wrap"),c=$("cal"),gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+let d0=0,z0=1,min=1;
+w.style.touchAction="pan-x pan-y";
+w.addEventListener("touchstart",e=>{if(e.touches.length!==2)return;min=fit();c.style.zoom=z;d0=gap(e.touches);z0=z},{passive:true});
+w.addEventListener("touchmove",e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();z=Math.min(2,Math.max(min,z0*gap(e.touches)/d0));c.style.zoom=z},{passive:false});
+w.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0});}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
