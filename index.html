@@ -161,13 +161,19 @@ body.short .wrap,body.short .today,body.short #day,body.short #note,body.short #
 #cards.many{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-width:none;touch-action:pan-y}
 #home .del{margin-top:4px;padding:9px 4px;font-size:.8rem;color:#fca5a5;background:#1f0a0a;border:1px solid #f87171;border-radius:10px}
 .label{display:block;width:100%;max-width:460px;min-width:0;margin:6px auto;padding:10px;font:inherit;text-align:center;color:#fde68a;background:#000;border:1px dashed #facc15;border-radius:10px}
+#zbar{display:flex;justify-content:center;align-items:center;width:100%;margin:10px auto}
+#years{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0}
+#years button{width:56px;padding:8px;border-color:#22d3ee;border-radius:12px;background:#04141c;font-size:1.3rem}
+#years button:disabled{opacity:.3}
+#years strong{font:700 1.7rem ui-monospace,monospace;color:#22d3ee;text-shadow:0 0 10px #22d3ee}
+.many .card small.dt{font-size:.7rem;color:#a5f3fc}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<div id="home"><h1>MY TARGET HUB</h1><div class="hud"><b id="hclock"></b><small id="hdate"></small><small id="htotal"></small></div><div id="make"><b>Create your mission plan</b><div><input id="days" type="number" inputmode="numeric" min="1" max="364" placeholder="How many days? (1–364)"><button id="go">▶ Start</button></div><small id="err"></small></div><nav></nav></div>
+<div id="home"><h1>MY TARGET HUB</h1><div class="hud"><b id="hclock"></b><small id="hdate"></small><small id="htotal"></small></div><div id="years"><button aria-label="Previous year">‹</button><strong></strong><button aria-label="Next year">›</button></div><div id="make"><b>Create your mission plan</b><div><input id="days" type="number" inputmode="numeric" min="1" max="364" placeholder="How many days? (1–364)"><button id="go">▶ Start</button></div><small id="err"></small></div><nav></nav></div>
 <p><a id="back" href="#">‹ All plans</a></p>
 <h1 id="title"></h1>
 <div class="top"><div id="stat"></div>
@@ -194,28 +200,34 @@ body.short .wrap,body.short .today,body.short #day,body.short #note,body.short #
 const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=id=>document.getElementById(id);
 const labelBox=d=>{const i=document.createElement("input");i.className="label";i.maxLength=80;i.placeholder="✎ What is this mission for?";
-try{i.value=localStorage.getItem("label"+d)||""}catch(e){}
-i.onclick=e=>{e.preventDefault();e.stopPropagation()};i.oninput=()=>{try{localStorage.setItem("label"+d,i.value)}catch(e){}};
+try{i.value=localStorage.getItem("label"+d+SUF)||""}catch(e){}
+i.onclick=e=>{e.preventDefault();e.stopPropagation()};i.oninput=()=>{try{localStorage.setItem("label"+d+SUF,i.value)}catch(e){}};
 i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.blur()}};return i};
+let YEAR=Math.max(2027,new Date().getFullYear());try{YEAR=+localStorage.getItem("year")||YEAR}catch(e){}
+const YKEY="m"+YEAR,YDAYS=new Date(YEAR,1,29).getMonth()===1?366:365;
+const SUF=YEAR===2027?"":"_"+YEAR;
 const nameOf=n=>n+(n===1?" Day":" Days")+" Mission Tracker";
-const num=+location.hash.slice(1),plan=Number.isInteger(num)&&num>=1&&num<=365?[num,nameOf(num)]:undefined,P=plan?num:365,KEY=P===365?"m2027":"plan"+P;
-let mineDays=[];try{mineDays=Object.keys(localStorage).map(k=>/^start(\d+)$/.exec(k)).filter(Boolean).map(m=>+m[1]).filter(n=>n>=1&&n<365).sort((a,b)=>a-b)}catch(e){}
+const num=+location.hash.slice(1),plan=Number.isInteger(num)&&num>=1&&num<=365?[num,nameOf(num)]:undefined,yearly=!plan||num===365,P=yearly?YDAYS:num,KEY=yearly?YKEY:"plan"+num+SUF;
+let mineDays=[];try{mineDays=Object.keys(localStorage).map(k=>new RegExp("^start(\\d+)"+SUF+"$").exec(k)).filter(Boolean).map(m=>+m[1]).filter(n=>n>=1&&n<365).sort((a,b)=>a-b)}catch(e){}
 const PLANS=[...mineDays,365].map(n=>[n,nameOf(n)]);
 document.body.classList.toggle("home",!plan);
 let total=0;
-PLANS.forEach(([d,name])=>{let v={};try{v=JSON.parse(localStorage.getItem(d===365?"m2027":"plan"+d))||{}}catch(e){}
-const done=Object.values(v).filter(e=>e.s==="y"||e.done&&e.s===undefined).length,p=Math.round(done/d*100);total+=done;
-const a=document.createElement("a");a.href="#"+d;a.innerHTML=`<span class="num">${d}</span><strong>${name}</strong><i><u style="width:${p}%"></u></i><small>${done}/${d} done · ${p}%</small>`;const run=Object.values(v).filter(e=>e.note&&!e.s).length;if(run){const q=document.createElement("small");q.className="badge";q.textContent="● "+run+" mission(s) running";a.appendChild(q)}$("home").lastElementChild.appendChild(a);a.insertBefore(labelBox(d),a.querySelector("i"));if(d!==365){const del=document.createElement("button");del.className="del";del.textContent="🗑 Delete plan";
+PLANS.forEach(([d,name])=>{let v={};try{v=JSON.parse(localStorage.getItem(d===365?YKEY:"plan"+d+SUF))||{}}catch(e){}
+const done=Object.values(v).filter(e=>e.s==="y"||e.done&&e.s===undefined).length,size=d===365?YDAYS:d,p=Math.round(done/size*100);total+=done;
+const a=document.createElement("a");a.href="#"+d;a.innerHTML=`<span class="num">${d}</span><strong>${name}</strong><i><u style="width:${p}%"></u></i><small>${done}/${size} done · ${p}%</small>`;const run=Object.values(v).filter(e=>e.note&&!e.s).length;if(run){const q=document.createElement("small");q.className="badge";q.textContent="● "+run+" mission(s) running";a.appendChild(q)}$("home").lastElementChild.appendChild(a);a.insertBefore(labelBox(d),a.querySelector("i"));if(d!==365){const del=document.createElement("button");del.className="del";del.textContent="🗑 Delete plan";
 del.onclick=e=>{e.preventDefault();e.stopPropagation();if(!del.dataset.ok){del.dataset.ok=1;del.textContent="Sure? Tap again";setTimeout(()=>{delete del.dataset.ok;del.textContent="🗑 Delete plan"},4000);return}
-localStorage.removeItem("plan"+d);localStorage.removeItem("start"+d);localStorage.removeItem("label"+d);location.reload()};a.appendChild(del)}});
+localStorage.removeItem("plan"+d+SUF);localStorage.removeItem("start"+d+SUF);localStorage.removeItem("label"+d+SUF);location.reload()};a.appendChild(del)}});
 $("htotal").textContent="Total missions done: "+total;
+{const c=$("years").children,go=y=>{try{localStorage.setItem("year",y);location.reload()}catch(e){}};
+c[1].textContent=YEAR;c[0].disabled=YEAR<=2027;c[0].onclick=()=>go(YEAR-1);c[2].onclick=()=>go(YEAR+1)}
 const hud=()=>{const n=new Date();$("hclock").textContent=n.toLocaleTimeString("en-US");$("hdate").textContent=n.toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};hud();setInterval(hud,1000);
 $("go").onclick=()=>{const n=Number($("days").value);if(!Number.isInteger(n)||n<1||n>364){$("err").textContent="Enter a number from 1 to 364.";return}location.hash=n};
 $("back").onclick=e=>{e.preventDefault();location.href=location.pathname};
 addEventListener("hashchange",()=>location.reload());
-$("title").textContent=nameOf(P);$("title").after(labelBox(P));
-let S=new Date(2027,0,1);
-if(P!==365){S=new Date();try{const v=localStorage.getItem("start"+P);if(v)S=new Date(v);else if(plan)localStorage.setItem("start"+P,S.toDateString())}catch(e){}S.setHours(0,0,0,0)}
+$("title").textContent=nameOf(yearly?365:P)+" · "+YEAR;$("title").after(labelBox(yearly?365:P));
+
+let S=new Date(YEAR,0,1);
+if(!yearly){S=YEAR>Math.max(2027,new Date().getFullYear())?new Date(YEAR,0,1):new Date();try{const v=localStorage.getItem("start"+P+SUF);if(v)S=new Date(v);else if(plan)localStorage.setItem("start"+P+SUF,S.toDateString())}catch(e){}S.setHours(0,0,0,0)}
 const dayDate=k=>new Date(S.getFullYear(),S.getMonth(),S.getDate()+k-1);
 let data={},sel=0,label="";
 try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -326,7 +338,7 @@ w.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0});}
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
 <script>
-const mine=/^(m2027|plan\d+|start\d+|label\d+)$/;
+const mine=/^(m\d{4}|(plan|start|label)\d+(_\d{4})?|year)$/;
 $("bk").onclick=()=>{const all={};Object.keys(localStorage).filter(k=>mine.test(k)).forEach(k=>all[k]=localStorage.getItem(k));
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:"application/json"}));
 a.download="mission365-backup-"+new Date().toLocaleDateString("en-CA")+".json";a.click();$("bmsg").textContent="Backup of all plans saved. Check your Downloads folder."};
@@ -334,11 +346,11 @@ $("rs").onclick=()=>$("rf").click();
 $("rf").onchange=async()=>{const f=$("rf").files[0];if(!f)return;
 try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||Array.isArray(o))throw 0;const e=Object.entries(o);
 if(e.every(([k,v])=>mine.test(k)&&typeof v==="string"))e.forEach(([k,v])=>localStorage.setItem(k,v));
-else if(e.every(([k,v])=>k>=1&&k<=365&&v&&typeof v==="object"))localStorage.setItem("m2027",JSON.stringify(o));
+else if(e.every(([k,v])=>k>=1&&k<=366&&v&&typeof v==="object"))localStorage.setItem("m2027",JSON.stringify(o));
 else throw 0;location.reload()}catch(x){$("bmsg").textContent="This is not a valid backup file."}};
-$("again").hidden=P===365;
+$("again").hidden=yearly;
 $("again").onclick=()=>{const b=$("again");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Tap again to erase this plan";return}
-localStorage.removeItem(KEY);localStorage.removeItem("start"+P);location.reload()};
+localStorage.removeItem(KEY);localStorage.removeItem("start"+P+SUF);location.reload()};
 </script>
 <script>
 if(plan){
@@ -371,7 +383,7 @@ if(plan){
   for(let k=1;k<=P;k++){const d=dayDate(k),e=data[k]||{},m=M[d.getMonth()];
    if(m!==last){last=m;const h=document.createElement("h3");h.textContent=m+" "+d.getFullYear();box.appendChild(h)}
    const c=document.createElement("button");c.className="card "+(e.s||"")+(e.note&&!e.s?" run":"")+(k===t?" on":"");const mark=e.s==="y"?"✓":e.s==="n"?"✗":e.note?"•":"+";
-   c.innerHTML=`<b>${k}</b><small>${d.toLocaleDateString("en-US",{weekday:"short"})}</small><em>${mark}</em>`;
+   c.innerHTML=`<b>${k}</b><small>${d.toLocaleDateString("en-US",{weekday:"short"})}</small><small class="dt">${d.getDate()} ${M[d.getMonth()]}</small><em>${mark}</em>`;
       c.onclick=()=>open_(k);box.appendChild(c)}};
  const left=k=>{const now=Date.now(),a=+dayDate(k),b=+dayDate(k+1);return now<a?"Starts in: "+dur(a-now):now<b?"Left: "+dur(b-now):"Time is over"};
  const running=()=>Object.keys(data).map(Number).filter(k=>data[k].note&&!data[k].s).sort((a,b)=>a-b);
@@ -392,11 +404,11 @@ if(plan){
  $("vclear").onclick=()=>{if(!data[cur])return;old={...data[cur]};put({note:"",details:"",s:"",start:0,doneAt:0});fill();$("vundo").hidden=false;$("vm").focus()};
  $("vundo").onclick=()=>{if(old)put(old);old=null;$("vundo").hidden=true;fill()};
  draw();board();setInterval(clock,1000);
- const bar=document.createElement("div");bar.className="zoom";bar.id="zbar";bar.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>See all</button>';box.before(bar);
+ const bar=document.createElement("div");bar.className="zoom";bar.id="zbar";bar.innerHTML='<button aria-label="Zoom out">−</button><button>See all</button><button aria-label="Zoom in">+</button>';box.before(bar);
  let cz=1;
  const setZ=n=>{cz=Math.min(1.8,Math.max(.15,n));const w=Math.min(460,bar.clientWidth||innerWidth-24);box.style.zoom=cz;box.style.width=w/cz+"px"};
  const all=()=>{let lo=.15,hi=1;for(let i=0;i<9;i++){const m=(lo+hi)/2;setZ(m);if(box.getBoundingClientRect().height>innerHeight-16)hi=m;else lo=m}setZ(lo);box.scrollIntoView()};
- const [zo,zi,za]=bar.children;zo.onclick=()=>setZ(cz/1.3);zi.onclick=()=>setZ(cz*1.3);za.onclick=all;
+ const [zo,za,zi]=bar.children;zo.onclick=()=>setZ(cz/1.3);zi.onclick=()=>setZ(cz*1.3);za.onclick=all;
  const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);let d0=0,z0=1;
  box.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=gap(e.touches);z0=cz}},{passive:true});
  box.addEventListener("touchmove",e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();setZ(z0*gap(e.touches)/d0)},{passive:false});
